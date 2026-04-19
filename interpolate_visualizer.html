@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interpolate Visualizer</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #1a1a2e;
+      color: #e0e0e0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 30px;
+    }
+    h1 {
+      font-size: 28px;
+      margin-bottom: 8px;
+      color: #00d4ff;
+    }
+    .subtitle { color: #888; margin-bottom: 30px; font-size: 14px; }
+
+    .main-container {
+      display: flex;
+      gap: 40px;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    /* ---- Graph Section ---- */
+    .graph-section {
+      background: #16213e;
+      border-radius: 16px;
+      padding: 30px;
+      border: 1px solid #0f3460;
+    }
+    .graph-title { font-size: 16px; margin-bottom: 16px; color: #ccc; }
+    canvas { display: block; border-radius: 8px; }
+
+    /* ---- Preview Section ---- */
+    .preview-section {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      align-items: center;
+    }
+    .preview-box {
+      background: #16213e;
+      border-radius: 16px;
+      padding: 30px;
+      border: 1px solid #0f3460;
+      width: 300px;
+      text-align: center;
+    }
+    .preview-box h3 { font-size: 14px; color: #888; margin-bottom: 16px; text-transform: uppercase; letter-spacing: 1px; }
+
+    .demo-text {
+      font-size: 32px;
+      font-weight: bold;
+      color: #00d4ff;
+      padding: 20px;
+      transition: none;
+    }
+
+    /* ---- Slider ---- */
+    .slider-section {
+      background: #16213e;
+      border-radius: 16px;
+      padding: 24px 30px;
+      border: 1px solid #0f3460;
+      width: 100%;
+      max-width: 700px;
+      margin-top: 30px;
+      text-align: center;
+    }
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      font-size: 14px;
+      color: #888;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 4px;
+      background: #0f3460;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #00d4ff;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(0, 212, 255, 0.5);
+    }
+    .values-row {
+      display: flex;
+      justify-content: center;
+      gap: 40px;
+      margin-top: 16px;
+    }
+    .value-chip {
+      background: #0f3460;
+      padding: 10px 20px;
+      border-radius: 10px;
+      text-align: center;
+    }
+    .value-chip .label { font-size: 11px; color: #888; text-transform: uppercase; letter-spacing: 1px; }
+    .value-chip .val { font-size: 24px; font-weight: bold; color: #00d4ff; margin-top: 4px; }
+
+    /* ---- Analogy Section ---- */
+    .analogy-section {
+      background: #16213e;
+      border-radius: 16px;
+      padding: 24px 30px;
+      border: 1px solid #0f3460;
+      width: 100%;
+      max-width: 700px;
+      margin-top: 20px;
+    }
+    .analogy-section h3 { color: #00d4ff; margin-bottom: 12px; font-size: 16px; }
+    .analogy-section p { color: #bbb; line-height: 1.7; font-size: 14px; }
+    .analogy-section code {
+      background: #0f3460;
+      padding: 2px 6px;
+      border-radius: 4px;
+      color: #00d4ff;
+      font-size: 13px;
+    }
+
+    /* ---- Water glass ---- */
+    .glass-container { position: relative; width: 80px; height: 140px; margin: 0 auto 10px; }
+    .glass {
+      position: absolute;
+      bottom: 0;
+      width: 80px;
+      height: 140px;
+      border: 3px solid #4a5568;
+      border-top: none;
+      border-radius: 0 0 12px 12px;
+      overflow: hidden;
+      background: rgba(255,255,255,0.03);
+    }
+    .water {
+      position: absolute;
+      bottom: 0;
+      width: 100%;
+      background: linear-gradient(to top, #0066cc, #00aaff);
+      border-radius: 0 0 9px 9px;
+      transition: height 0.05s;
+    }
+    .glass-label { font-size: 13px; color: #888; margin-top: 6px; }
+
+    /* ---- Number line ---- */
+    .number-line-container { margin: 10px auto; width: 240px; }
+    .number-line {
+      position: relative;
+      height: 6px;
+      background: #333;
+      border-radius: 3px;
+      margin: 20px 0 8px;
+    }
+    .number-line-fill {
+      position: absolute;
+      left: 0; top: 0; height: 100%;
+      background: linear-gradient(90deg, #ff6b6b, #ffd93d, #6bcb77);
+      border-radius: 3px;
+      transition: width 0.05s;
+    }
+    .number-line-dot {
+      position: absolute;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 16px; height: 16px;
+      background: #fff;
+      border-radius: 50%;
+      box-shadow: 0 0 8px rgba(255,255,255,0.4);
+      transition: left 0.05s;
+    }
+    .number-line-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #666;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🎬 interpolate() Visualizer</h1>
+  <p class="subtitle">Drag the slider to change the frame and see how interpolate maps input → output</p>
+
+  <div class="main-container">
+    <!-- Graph -->
+    <div class="graph-section">
+      <div class="graph-title">📈 interpolate(frame, [0, 30], [0, 1])</div>
+      <canvas id="graph" width="360" height="300"></canvas>
+    </div>
+
+    <!-- Previews -->
+    <div class="preview-section">
+      <div class="preview-box">
+        <h3>🥛 Opacity = Filling a Glass</h3>
+        <div class="glass-container">
+          <div class="glass">
+            <div class="water" id="water"></div>
+          </div>
+        </div>
+        <div class="glass-label">Opacity: <strong id="glass-val">0%</strong></div>
+      </div>
+
+      <div class="preview-box">
+        <h3>👁️ What You Actually See</h3>
+        <div class="demo-text" id="demo-text">Hello!</div>
+        <div class="glass-label">The text visibility changes</div>
+      </div>
+
+      <div class="preview-box">
+        <h3>📏 Frame → Opacity Number Line</h3>
+        <div class="number-line-container">
+          <div style="font-size:12px; color:#888; margin-bottom: 2px;">Frame (input)</div>
+          <div class="number-line">
+            <div class="number-line-fill" id="input-fill"></div>
+            <div class="number-line-dot" id="input-dot"></div>
+          </div>
+          <div class="number-line-labels"><span>0</span><span>15</span><span>30</span></div>
+
+          <div style="text-align:center; font-size:20px; margin: 12px 0; color:#555;">↓ maps to ↓</div>
+
+          <div style="font-size:12px; color:#888; margin-bottom: 2px;">Opacity (output)</div>
+          <div class="number-line">
+            <div class="number-line-fill" id="output-fill" style="background: linear-gradient(90deg, rgba(0,212,255,0.2), #00d4ff);"></div>
+            <div class="number-line-dot" id="output-dot"></div>
+          </div>
+          <div class="number-line-labels"><span>0</span><span>0.5</span><span>1</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slider -->
+  <div class="slider-section">
+    <div class="slider-label">
+      <span>Frame 0</span>
+      <span>Frame 30</span>
+    </div>
+    <input type="range" id="slider" min="0" max="30" value="0" step="1">
+    <div class="values-row">
+      <div class="value-chip">
+        <div class="label">Frame (Input)</div>
+        <div class="val" id="frame-val">0</div>
+      </div>
+      <div class="value-chip">
+        <div class="label">→</div>
+        <div class="val" style="color:#888;">maps to</div>
+      </div>
+      <div class="value-chip">
+        <div class="label">Opacity (Output)</div>
+        <div class="val" id="opacity-val">0.00</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Analogy -->
+  <div class="analogy-section">
+    <h3>🧠 Simple Analogy</h3>
+    <p>
+      Think of <code>interpolate</code> as a <strong>ruler converter</strong>.<br><br>
+      Imagine you have a ruler that goes from <strong>0 to 30 cm</strong> (the frame range).<br>
+      You want to convert that to a <strong>0% to 100% scale</strong> (the opacity range).<br><br>
+      📏 At <strong>0 cm</strong> → you're at <strong>0%</strong><br>
+      📏 At <strong>15 cm</strong> (halfway on the ruler) → you're at <strong>50%</strong> (halfway on the scale)<br>
+      📏 At <strong>30 cm</strong> (end of ruler) → you're at <strong>100%</strong><br><br>
+      That's ALL interpolate does. It takes "where you are on ruler A" and tells you "where that same position is on ruler B".
+    </p>
+  </div>
+
+  <script>
+    const slider = document.getElementById('slider');
+    const frameVal = document.getElementById('frame-val');
+    const opacityVal = document.getElementById('opacity-val');
+    const demoText = document.getElementById('demo-text');
+    const water = document.getElementById('water');
+    const glassVal = document.getElementById('glass-val');
+    const canvas = document.getElementById('graph');
+    const ctx = canvas.getContext('2d');
+
+    // Simple interpolate function (same as Remotion's)
+    function interpolate(input, inputRange, outputRange) {
+      const [inMin, inMax] = inputRange;
+      const [outMin, outMax] = outputRange;
+      // How far along the input range are we? (0 to 1)
+      const progress = (input - inMin) / (inMax - inMin);
+      // Map that same progress to the output range
+      return outMin + progress * (outMax - outMin);
+    }
+
+    function drawGraph(currentFrame) {
+      const W = canvas.width;
+      const H = canvas.height;
+      const pad = 50;
+
+      ctx.clearRect(0, 0, W, H);
+
+      // Background
+      ctx.fillStyle = '#0d1b2a';
+      ctx.fillRect(0, 0, W, H);
+
+      // Grid lines
+      ctx.strokeStyle = '#1a2d45';
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 6; i++) {
+        const y = pad + (H - 2 * pad) * (i / 6);
+        ctx.beginPath(); ctx.moveTo(pad, y); ctx.lineTo(W - pad, y); ctx.stroke();
+      }
+      for (let i = 0; i <= 6; i++) {
+        const x = pad + (W - 2 * pad) * (i / 6);
+        ctx.beginPath(); ctx.moveTo(x, pad); ctx.lineTo(x, H - pad); ctx.stroke();
+      }
+
+      // Axes
+      ctx.strokeStyle = '#4a5568';
+      ctx.lineWidth = 2;
+      // X axis
+      ctx.beginPath(); ctx.moveTo(pad, H - pad); ctx.lineTo(W - pad, H - pad); ctx.stroke();
+      // Y axis
+      ctx.beginPath(); ctx.moveTo(pad, pad); ctx.lineTo(pad, H - pad); ctx.stroke();
+
+      // Axis labels
+      ctx.fillStyle = '#888';
+      ctx.font = '12px Segoe UI';
+      ctx.textAlign = 'center';
+      ctx.fillText('Frame (input)', W / 2, H - 8);
+      // Y label
+      ctx.save();
+      ctx.translate(14, H / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillText('Opacity (output)', 0, 0);
+      ctx.restore();
+
+      // Tick labels
+      ctx.fillStyle = '#666';
+      ctx.font = '11px Segoe UI';
+      ctx.textAlign = 'center';
+      for (let f = 0; f <= 30; f += 5) {
+        const x = pad + (f / 30) * (W - 2 * pad);
+        ctx.fillText(f, x, H - pad + 18);
+      }
+      ctx.textAlign = 'right';
+      for (let o = 0; o <= 1; o += 0.2) {
+        const y = H - pad - (o / 1) * (H - 2 * pad);
+        ctx.fillText(o.toFixed(1), pad - 8, y + 4);
+      }
+
+      // The interpolation line
+      ctx.strokeStyle = '#00d4ff';
+      ctx.lineWidth = 3;
+      ctx.shadowColor = '#00d4ff';
+      ctx.shadowBlur = 8;
+      ctx.beginPath();
+      for (let f = 0; f <= 30; f++) {
+        const opacity = interpolate(f, [0, 30], [0, 1]);
+        const x = pad + (f / 30) * (W - 2 * pad);
+        const y = H - pad - (opacity / 1) * (H - 2 * pad);
+        if (f === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      // Current point
+      const curOpacity = interpolate(currentFrame, [0, 30], [0, 1]);
+      const cx = pad + (currentFrame / 30) * (W - 2 * pad);
+      const cy = H - pad - (curOpacity / 1) * (H - 2 * pad);
+
+      // Dashed lines to axes
+      ctx.strokeStyle = 'rgba(255, 107, 107, 0.4)';
+      ctx.lineWidth = 1;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx, H - pad); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(pad, cy); ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Dot
+      ctx.fillStyle = '#ff6b6b';
+      ctx.shadowColor = '#ff6b6b';
+      ctx.shadowBlur = 12;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      // Label on dot
+      ctx.fillStyle = '#fff';
+      ctx.font = 'bold 12px Segoe UI';
+      ctx.textAlign = 'left';
+      ctx.fillText(`(${currentFrame}, ${curOpacity.toFixed(2)})`, cx + 14, cy - 6);
+    }
+
+    function update() {
+      const frame = parseInt(slider.value);
+      const opacity = interpolate(frame, [0, 30], [0, 1]);
+
+      frameVal.textContent = frame;
+      opacityVal.textContent = opacity.toFixed(2);
+      demoText.style.opacity = opacity;
+
+      // Water glass
+      water.style.height = (opacity * 100) + '%';
+      glassVal.textContent = Math.round(opacity * 100) + '%';
+
+      // Number lines
+      const inputPct = (frame / 30) * 100;
+      document.getElementById('input-fill').style.width = inputPct + '%';
+      document.getElementById('input-dot').style.left = inputPct + '%';
+      document.getElementById('output-fill').style.width = (opacity * 100) + '%';
+      document.getElementById('output-dot').style.left = (opacity * 100) + '%';
+
+      drawGraph(frame);
+    }
+
+    slider.addEventListener('input', update);
+    update();
+  </script>
+</body>
+</html>
