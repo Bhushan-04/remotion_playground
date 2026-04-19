@@ -1,0 +1,19 @@
+import { AbsoluteFill, useCurrentFrame, useVideoConfig } from "remotion"
+
+
+export const Comp = () => {
+    const { fps, durationInFrames, width, height } = useVideoConfig();
+
+    return (
+        <AbsoluteFill
+            style={{
+                justifyContent: 'center',
+                alignItems: 'center',
+                fontSize: 60,
+                backgroundColor: 'white',
+            }}
+        >
+            This {width}x{height}px video is {durationInFrames / fps} seconds long.
+        </AbsoluteFill>
+    );
+}

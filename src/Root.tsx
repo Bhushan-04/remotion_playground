@@ -3,6 +3,9 @@ import { Main } from './Main';
 import data from './data.json';
 import { SlideshowData, SlideshowDataSchema } from './types';
 import React from 'react';
+import { Comp } from './playground/Comp';
+import { MyVideo } from './playground/FadeIn';
+import { ConfigurableReelComp } from './playground/ConfigurableReel';
 
 export const RemotionRoot: React.FC = () => {
   const fps = 30;
@@ -20,11 +23,11 @@ export const RemotionRoot: React.FC = () => {
   ];
 
   // Total duration: 12 seconds exactly
-  const totalDurationInSeconds = 12;
+  const totalDurationInSeconds = 8;
 
   return (
     <>
-      <Composition
+      {/* <Composition
         id="Main"
         component={Main}
         schema={SlideshowDataSchema}
@@ -36,7 +39,22 @@ export const RemotionRoot: React.FC = () => {
           ...data,
           beatTimestamps: BEAT_TIMESTAMPS
         }}
-      />
+      /> */}
+
+      {/* <Composition */}
+      {/* id="Comp" */}
+      {/* component={MyVideo} */}
+      {/* // schema={SlideshowDataSchema} */}
+      {/* durationInFrames={totalDurationInSeconds * fps} */}
+      {/* fps={fps} */}
+      {/* width={1920} */}
+      {/* height={1080} */}
+      {/* // defaultProps={{ */}
+      {/* // ...data, */}
+      {/* // beatTimestamps: BEAT_TIMESTAMPS */}
+      {/* // }} */}
+      {/* /> */}
+      <ConfigurableReelComp />
     </>
   );
 };
